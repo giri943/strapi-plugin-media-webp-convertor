@@ -487,7 +487,7 @@ Strapi release moves an upload endpoint again, `yarn test` is what should fail.
 recognise the property. Conversions still succeed.
 
 `EBUSY: resource busy or locked, unlink '…\strapi-upload-…\optimized-…'`, with every image upload
-failing with a 500 — fixed in the next release after 3.0.5. Earlier versions could load a second copy
+failing with a 500 — fixed in 3.0.6. Earlier versions could load a second copy
 of `sharp` beside the one Strapi uses, which turned libvips' file cache back on. On Windows the
 cache keeps temp files open, so Strapi couldn't delete them after an upload. Upgrade the plugin;
 no configuration change is needed.
