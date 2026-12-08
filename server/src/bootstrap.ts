@@ -1,6 +1,7 @@
 import type { Core } from '@strapi/strapi';
 import { PLUGIN_NAME } from './constants';
 import { formatBytes, resolveUploadLimit } from './middlewares/upload-size';
+import { installUrlUploadGuard } from './middlewares/url-upload-guard';
 
 type MiddlewareFactory = (config: unknown, opts: { strapi: Core.Strapi }) => (ctx: unknown, next: () => Promise<unknown>) => Promise<unknown>;
 
@@ -61,6 +62,12 @@ export default async ({ strapi }: { strapi: Core.Strapi }) => {
       `[${PLUGIN_NAME}] Middleware factory "convert-upload-webp" is missing; WebP upload optimization is disabled.`
     );
     return;
+  }
+
+  if (!installUrlUploadGuard(strapi)) {
+    strapi.log.warn(
+      `[${PLUGIN_NAME}] Could not wrap plugin::upload.upload; files added "From URL" will not be validated or converted.`
+    );
   }
 
   const handler = factory({}, { strapi });

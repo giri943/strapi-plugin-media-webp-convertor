@@ -167,7 +167,8 @@ export function syncFileInfoNameWithMultipartFile(
  *
  * Leading segments are unanchored so a mounted or proxied prefix (`/admin/upload`, `/cms/api/upload`)
  * still matches. Deliberately *not* matched: `/upload/folders`, `/upload/actions/*` and
- * `/upload/unstable/stream-from-urls`, which take JSON rather than file bytes.
+ * `/upload/unstable/stream-from-urls`, which take JSON rather than file bytes. The two URL-import
+ * routes among those still store files; `url-upload-guard.ts` checks those at the service level.
  */
 const UPLOAD_ENDPOINT = /(?:^|\/)upload(?:\/files(?:\/[^/]+\/replace)?|\/unstable\/stream)?$/;
 

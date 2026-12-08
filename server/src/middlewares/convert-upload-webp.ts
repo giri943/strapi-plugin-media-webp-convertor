@@ -1,6 +1,7 @@
 import type { Core } from '@strapi/strapi';
 import { isStrapiMultipartUpload, processUploadFiles } from './upload-transform-helpers';
 import { isUploadRejectedError, toClientSafeMessage } from './upload-rejection';
+import { isStrapiUrlUpload, urlUploadScope } from './url-upload-guard';
 
 /**
  * Strapi plugin middleware: PDF + SVG validation, WebP normalization, and fileInfo name sync.
@@ -8,6 +9,11 @@ import { isUploadRejectedError, toClientSafeMessage } from './upload-rejection';
  */
 export default (_config: unknown, { strapi }: { strapi: Core.Strapi }) => {
   return async (ctx: any, next: () => Promise<unknown>) => {
+    // Files fetched server-side never pass through here as multipart; mark the request so the
+    // upload-service guard (see url-upload-guard.ts) checks them when core hands them over.
+    if (isStrapiUrlUpload(ctx)) {
+      return urlUploadScope.run(true, next);
+    }
     if (!isStrapiMultipartUpload(ctx)) {
       return next();
     }
