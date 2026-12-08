@@ -17,15 +17,25 @@ let cached: SharpFactory | undefined;
  * enum value from one is meaningless to the other.
  *
  * Several resolution routes are tried because `sharp` is a dependency of `@strapi/upload`, not of
- * the application. A hoisted npm or yarn install lifts it to the app's own `node_modules`, so a
- * direct lookup finds it; a strict pnpm or Yarn PnP layout does not, and the only way through is to
- * hop via the package that actually depends on it.
+ * the application. Resolving from `@strapi/upload` finds its copy whether it was hoisted or kept
+ * nested; a strict pnpm or Yarn PnP layout may only expose `@strapi/upload` through
+ * `@strapi/strapi`, hence the second hop. A direct lookup from the app is the fallback.
  */
 
+/**
+ * Order matters: `@strapi/upload`'s own copy comes first, and the app's copy only as a last resort.
+ *
+ * `@strapi/upload` pins an exact sharp version, so whenever the app also has sharp (npm installs
+ * this plugin's peer dependency automatically) at a different version, core's copy stays nested
+ * under `@strapi/upload` and the app root resolves a *second* one. Loading that second copy is not
+ * harmless even when both share one libvips: sharp turns the libvips operation cache back on as it
+ * loads, undoing core's `sharp.cache(false)`. On Windows the cache keeps file handles open, and
+ * every image upload then failed with `EBUSY ... unlink optimized-*` when core cleaned up.
+ */
 const CANDIDATE_CHAINS: string[][] = [
-  [],
   ['@strapi/upload'],
   ['@strapi/strapi', '@strapi/upload'],
+  [],
 ];
 
 /** Walk a chain of packages, then resolve `sharp` from wherever the last one sits. */
