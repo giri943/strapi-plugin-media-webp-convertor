@@ -1,5 +1,5 @@
 {
-  "version": "3.0.5",
+  "version": "3.0.6",
   "keywords": [
     "strapi",
     "strapi-plugin",
@@ -71,11 +71,11 @@
     "file-type": "16.5.4"
   },
   "devDependencies": {
-    "@strapi/design-system": "^2.0.0-rc.30",
-    "@strapi/icons": "^2.0.0-rc.30",
-    "@strapi/sdk-plugin": "^6.0.1",
-    "@strapi/strapi": "^5.33.0",
-    "@strapi/typescript-utils": "^5.33.0",
+    "@strapi/design-system": "^2.5.0",
+    "@strapi/icons": "^2.5.0",
+    "@strapi/sdk-plugin": "^6.1.1",
+    "@strapi/strapi": "^5.65.0",
+    "@strapi/typescript-utils": "^5.65.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "prettier": "^3.8.2",

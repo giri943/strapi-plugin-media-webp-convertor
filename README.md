@@ -28,9 +28,11 @@ media between local storage and S3.
 
 ## Requirements
 
-- Strapi **5.x**
-- Node **≥ 18**
-- `sharp` — already present in a standard Strapi install
+- Strapi **5.x** — tested up to **5.65.0**
+- Node **≥ 18** for the plugin itself. Strapi 5.65 projects require Node **≥ 22**, so on current
+  Strapi your Node version is set by Strapi, not by this plugin.
+- `sharp` — already present in a standard Strapi install. The plugin uses the copy Strapi's upload
+  plugin loads, so you don't need to install it yourself.
 
 ---
 
@@ -218,6 +220,34 @@ polyglot: a valid PNG with a webshell appended.
 
 `application/zip` is deliberately not on that list, since it is the real container of every `.docx`
 and `.odt`. Archives are controlled by the allow-list instead.
+
+### Uploads "From URL"
+
+The Media Library's **From URL** tab doesn't upload file bytes from the browser. Since Strapi 5.55
+it sends the URLs, and Strapi downloads the files on the server. The plugin applies the same checks
+and WebP conversion to those files as to regular uploads. A refused URL shows its reason in the
+upload dialog, and the other URLs in the batch still go through.
+
+### SVGs on new Strapi 5.65+ projects
+
+Projects created with Strapi 5.65 or later ship a `config/plugins.ts` that sets
+`upload.security.deniedTypes`, and that list includes `image/svg+xml`. Strapi then refuses **every**
+SVG, clean or not, with `File type 'image/svg+xml' is not allowed`, before this plugin sees the
+file.
+
+To accept clean SVGs, remove `'image/svg+xml'` from `deniedTypes`. The plugin still scans each SVG
+and refuses any that contain script:
+
+```ts
+// config/plugins.ts
+const deniedTypes = [
+  // 'image/svg+xml',  ← remove this line; the plugin scans SVGs instead
+  'application/vnd.microsoft.portable-executable',
+  // …
+];
+```
+
+Leave the rest of the generated block as it is. It is a second layer, not a conflict.
 
 ### What a rejected upload is told
 
@@ -455,6 +485,12 @@ Strapi release moves an upload endpoint again, `yarn test` is what should fail.
 
 `webpsave_buffer: no property named 'smart_deblock'` — harmless. libvips older than 8.14.5 doesn't
 recognise the property. Conversions still succeed.
+
+`EBUSY: resource busy or locked, unlink '…\strapi-upload-…\optimized-…'`, with every image upload
+failing with a 500 — fixed in 3.0.6. Earlier versions could load a second copy
+of `sharp` beside the one Strapi uses, which turned libvips' file cache back on. On Windows the
+cache keeps temp files open, so Strapi couldn't delete them after an upload. Upgrade the plugin;
+no configuration change is needed.
 
 ---
 
